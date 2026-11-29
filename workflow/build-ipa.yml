@@ -48,7 +48,7 @@ jobs:
             -miphoneos-version-min=15.0 -fobjc-arc -fmodules \
             -framework UIKit -framework Foundation -framework CoreBluetooth -framework QuartzCore \
             ios/main.m -o Payload/NearbyEACS.app/NearbyEACS
-          cp ios/Info.plist Payload/NearbyEACS.app/Info.plist
+          cp ios/Info.plist Payload/NearbyEACS.app/Info.plist 
           
           chmod +x Payload/NearbyEACS.app/NearbyEACS
           file Payload/NearbyEACS.app/NearbyEACS
