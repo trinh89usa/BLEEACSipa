@@ -36,18 +36,20 @@ jobs:
           echo "INFO_PLIST=$INFO_PLIST" >> "$GITHUB_ENV"
           echo "Found Info.plist: ${INFO_PLIST:-<auto-generate>}"
 
-      - name: Compile iOS arm64 binary
-  run: |
-    wc -l ios/main.m
-    grep -n "int main" ios/main.m || echo "KHONG TIM THAY INT MAIN"
-    SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
-    mkdir -p Payload/NearbyEACS.app
-    xcrun -sdk iphoneos clang -arch arm64 -isysroot "$SDK_PATH" \
-      -miphoneos-version-min=15.0 -fobjc-arc -fmodules \
-      -framework UIKit -framework Foundation -framework CoreBluetooth -framework QuartzCore \
-      ios/main.m -o Payload/NearbyEACS.app/NearbyEACS
-    cp ios/Info.plist Payload/NearbyEACS.app/Info.plist
-
+     - name: Compile iOS arm64 binary
+        run: |
+          set -euo pipefail
+          ls -la
+          ls -la ios || true
+          grep -rn "main(" . --include="*.m" || echo "NO main() FOUND IN ANY .m FILE"
+          SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
+          mkdir -p Payload/NearbyEACS.app
+          xcrun -sdk iphoneos clang -arch arm64 -isysroot "$SDK_PATH" \
+            -miphoneos-version-min=15.0 -fobjc-arc -fmodules \
+            -framework UIKit -framework Foundation -framework CoreBluetooth -framework QuartzCore \
+            ios/main.m -o Payload/NearbyEACS.app/NearbyEACS
+          cp ios/Info.plist Payload/NearbyEACS.app/Info.plist
+          
           chmod +x Payload/NearbyEACS.app/NearbyEACS
           file Payload/NearbyEACS.app/NearbyEACS
           lipo -info Payload/NearbyEACS.app/NearbyEACS
