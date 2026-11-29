@@ -1,0 +1,32 @@
+name: Build Unsigned IPA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Compile iOS arm64 binary
+        run: |
+          SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
+          mkdir -p Payload/NearbyEACS.app
+          xcrun -sdk iphoneos clang -arch arm64 -isysroot "$SDK_PATH" \
+            -miphoneos-version-min=15.0 -fobjc-arc -fmodules \
+            -framework UIKit -framework Foundation -framework CoreBluetooth \
+            ios/main.m -o Payload/NearbyEACS.app/NearbyEACS
+          cp ios/Info.plist Payload/NearbyEACS.app/Info.plist
+
+      - name: Package Unsigned IPA
+        run: |
+          zip -r NearbyEACS_Unsigned.ipa Payload
+          ls -lh NearbyEACS_Unsigned.ipa
+
+      - name: Upload Unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: NearbyEACS_Unsigned_IPA
+          path: NearbyEACS_Unsigned.ipa
