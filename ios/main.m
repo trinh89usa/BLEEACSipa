@@ -7,27 +7,27 @@ static NSString *AppVersionString(void) {
         ver = @"1.0.0";
     }
     if ([ver.lowercaseString hasPrefix:@"v."]) {
-        return ve[self didScanWithUUIDs:serviceUUIDs];
+        return ver;
     }
     return [NSString stringWithFormat:@"v. %@", ver];
 }
 
 @interface EraserIOSViewController : UIViewController <CBCentralManagerDelegate, UITextFieldDelegate>
-@property (nonatomic, strong) CBCentralManager *centralManage[self didScanWithUUIDs:serviceUUIDs];
-@property (nonatomic, strong) UISwitch *langSwitc[self didScanWithUUIDs:serviceUUIDs];
-@property (nonatomic, strong) UILabel *versionLabe[self didScanWithUUIDs:serviceUUIDs];
-@property (nonatomic, strong) UILabel *statusLabe[self didScanWithUUIDs:serviceUUIDs];
-@property (nonatomic, strong) UILabel *pinNoteLabe[self didScanWithUUIDs:serviceUUIDs];
-@property (nonatomic, strong) UITextField *pinFiel[self didScanWithUUIDs:serviceUUIDs];
-@property (nonatomic, strong) UIButton *clearPinBt[self didScanWithUUIDs:serviceUUIDs];
-@property (nonatomic, strong) UIButton *scanBt[self didScanWithUUIDs:serviceUUIDs];
-@property (nonatomic, strong) UIButton *eraseBt[self didScanWithUUIDs:serviceUUIDs];
-@property (nonatomic, strong) UIButton *logCopyBt[self didScanWithUUIDs:serviceUUIDs];
-@property (nonatomic, strong) UIButton *clearLogBt[self didScanWithUUIDs:serviceUUIDs];
+@property (nonatomic, strong) CBCentralManager *centralManager;
+@property (nonatomic, strong) UISwitch *langSwitch;
+@property (nonatomic, strong) UILabel *versionLabel;
+@property (nonatomic, strong) UILabel *statusLabel;
+@property (nonatomic, strong) UILabel *pinNoteLabel;
+@property (nonatomic, strong) UITextField *pinField;
+@property (nonatomic, strong) UIButton *clearPinBtn;
+@property (nonatomic, strong) UIButton *scanBtn;
+@property (nonatomic, strong) UIButton *eraseBtn;
+@property (nonatomic, strong) UIButton *logCopyBtn;
+@property (nonatomic, strong) UIButton *clearLogBtn;
 @property (nonatomic, strong) UITextView *logView;
-@property (nonatomic, assign) BOOL isV[self didScanWithUUIDs:serviceUUIDs];
-@property (nonatomic, assign) BOOL isScannin[self didScanWithUUIDs:serviceUUIDs];
-@property (nonatomic, assign) BOOL eacsSentOnc[self didScanWithUUIDs:serviceUUIDs];
+@property (nonatomic, assign) BOOL isVI;
+@property (nonatomic, assign) BOOL isScanning;
+@property (nonatomic, assign) BOOL eacsSentOnce;
 @end
 
 @implementation EraserIOSViewController
@@ -50,7 +50,7 @@ static NSString *AppVersionString(void) {
 
 - (void)viewDidLoad {
     [super viewDidLoad];
-    self.isVI = YE[self didScanWithUUIDs:serviceUUIDs];
+    self.isVI = YES;
     self.isScanning = NO;
     self.eacsSentOnce = NO;
     self.view.backgroundColor = [UIColor colorWithRed:0.07 green:0.07 blue:0.08 alpha:1.0];
@@ -68,7 +68,7 @@ static NSString *AppVersionString(void) {
     [self.view addSubview:self.versionLabel];
 
     self.langSwitch = [[UISwitch alloc] initWithFrame:CGRectMake(self.view.bounds.size.width - 68, 50, 51, 31)];
-    self.langSwitch.on = YE[self didScanWithUUIDs:serviceUUIDs];
+    self.langSwitch.on = YES;
     self.langSwitch.onTintColor = [UIColor colorWithRed:1.0 green:0.42 blue:0.0 alpha:1.0];
     [self.langSwitch addTarget:self action:@selector(onLangChanged:) forControlEvents:UIControlEventValueChanged];
     [self.view addSubview:self.langSwitch];
@@ -91,10 +91,10 @@ static NSString *AppVersionString(void) {
     self.pinField = [[UITextField alloc] initWithFrame:CGRectMake(16, 184, self.view.bounds.size.width - 118, 44)];
     self.pinField.backgroundColor = [UIColor colorWithRed:0.12 green:0.12 blue:0.14 alpha:1.0];
     self.pinField.textColor = [UIColor whiteColor];
-    self.pinField.textAlignment = NSTextAlignmentCente[self didScanWithUUIDs:serviceUUIDs];
+    self.pinField.textAlignment = NSTextAlignmentCenter;
     self.pinField.font = [UIFont monospacedSystemFontOfSize:20 weight:UIFontWeightBold];
     self.pinField.layer.cornerRadius = 10;
-    self.pinField.delegate = sel[self didScanWithUUIDs:serviceUUIDs];
+    self.pinField.delegate = self;
     [self.view addSubview:self.pinField];
 
     self.clearPinBtn = [UIButton buttonWithType:UIButtonTypeSystem];
@@ -176,8 +176,8 @@ static NSString *AppVersionString(void) {
                  forState:UIControlStateNormal];
     self.pinField.placeholder = self.isVI ? @"Mã PIN (6 số)" : @"PIN (6 digits)";
     self.pinNoteLabel.text = self.isVI ?
-        @"Mã PIN 6 số hiển thị trên thiết bị đích khi ghép đô[self didScanWithUUIDs:serviceUUIDs]; không quét nền không lọc." :
-        @"6-digit PIN appears on target when pairing start[self didScanWithUUIDs:serviceUUIDs]; no wildcard background scan.";
+        @"Mã PIN 6 số hiển thị trên thiết bị đích khi ghép đôi; không quét nền không lọc." :
+        @"6-digit PIN appears on target when pairing starts; no wildcard background scan.";
     [self.clearPinBtn setTitle:(self.isVI ? @"Xóa PIN" : @"Clear") forState:UIControlStateNormal];
     [self.eraseBtn setTitle:(self.isVI ? @"Xóa thiết bị (EACS)" : @"Erase (EACS)") forState:UIControlStateNormal];
     [self.logCopyBtn setTitle:@"Copy Log" forState:UIControlStateNormal];
@@ -187,25 +187,26 @@ static NSString *AppVersionString(void) {
 - (void)startFilteredScanIfReady {
     if (self.centralManager.state != CBManagerStatePoweredOn) {
         [self appendLog:@"ERR" message:(self.isVI ? @"Bluetooth chưa bật hoặc chưa được cấp quyền." : @"Bluetooth is not powered on or unauthorized.")];
-        retur[self didScanWithUUIDs:serviceUUIDs];
+        return;
     }
     NSArray<CBUUID *> *serviceUUIDs = @[
         [CBUUID UUIDWithString:@"9FA480E0-4967-4542-9390-D343DC5D04AE"]
     ];
     NSDictionary *opts = @{ CBCentralManagerScanOptionAllowDuplicatesKey : @NO };
-    self.isScanning = YE[self didScanWithUUIDs:serviceUUIDs];
+    self.isScanning = YES;
     [self applyLanguage];
-    [self centralManager:self.centralManager didScanWithUUIDs:serviceUUIDs];
+    [self didScanWithUUIDs:serviceUUIDs];
     [self.centralManager scanForPeripheralsWithServices:serviceUUIDs options:opts];
     [self appendLog:@"BLE" message:@"Started filtered BLE scan (no wildcard nil scan)."];
 }
 
 - (void)didScanWithUUIDs:(NSArray<CBUUID *> *)uuids {
-    // Hook reserved for logging filtered scan UUIDs if needed.
+    if (!self.isScanning) return;
+    [self appendLog:@"BLE" message:[NSString stringWithFormat:@"Filter UUID count: %lu", (unsigned long)uuids.count]];
 }
 
 - (void)stopFilteredScanWithReason:(NSString *)reason {
-    if (!self.isScanning) retur[self didScanWithUUIDs:serviceUUIDs];
+    if (!self.isScanning) return;
     [self.centralManager stopScan];
     self.isScanning = NO;
     [self applyLanguage];
@@ -230,7 +231,7 @@ static NSString *AppVersionString(void) {
 }
 
 - (void)onLangChanged:(UISwitch *)sender {
-    self.isVI = sender.isO[self didScanWithUUIDs:serviceUUIDs];
+    self.isVI = sender.isOn;
     [self applyLanguage];
 }
 
@@ -240,8 +241,8 @@ static NSString *AppVersionString(void) {
 }
 
 - (void)onCopyLog:(id)sender {
-    if (self.logView.text.length == 0) retur[self didScanWithUUIDs:serviceUUIDs];
-    [UIPasteboard generalPasteboard].string = self.logView.tex[self didScanWithUUIDs:serviceUUIDs];
+    if (self.logView.text.length == 0) return;
+    [UIPasteboard generalPasteboard].string = self.logView.text;
     [self appendLog:@"UI" message:(self.isVI ? @"Đã copy Log." : @"Log copied.")];
 }
 
@@ -282,15 +283,15 @@ static NSString *AppVersionString(void) {
     [self stopFilteredScanWithReason:@"erase action"];
     if (self.eacsSentOnce) {
         [self appendLog:@"ERR" message:@"Blocked duplicate NeRDCommandEACS (single-shot guard active)."];
-        retur[self didScanWithUUIDs:serviceUUIDs];
+        return;
     }
     NSString *pin = [self.pinField.text stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
     if (pin.length != 6) {
         [self appendLog:@"ERR" message:(self.isVI ? @"Vui lòng nhập đủ 6 ký tự PIN." : @"Please enter a 6-char PIN.")];
         [self.pinField becomeFirstResponder];
-        retur[self didScanWithUUIDs:serviceUUIDs];
+        return;
     }
-    self.eacsSentOnce = YE[self didScanWithUUIDs:serviceUUIDs];
+    self.eacsSentOnce = YES;
     [self appendLog:@"OUT" message:[NSString stringWithFormat:@"Guarded NeRDCommandEACS prepared once (PIN len=%lu).", (unsigned long)pin.length]];
 }
 
@@ -305,7 +306,7 @@ static NSString *AppVersionString(void) {
     self.window = [[UIWindow alloc] initWithFrame:[UIScreen mainScreen].bounds];
     self.window.rootViewController = [[EraserIOSViewController alloc] init];
     [self.window makeKeyAndVisible];
-    return YE[self didScanWithUUIDs:serviceUUIDs];
+    return YES;
 }
 @end
 
