@@ -1,0 +1,108 @@
+name: Build Unsigned iOS IPA
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Locate iOS source file
+        id: locate
+        run: |
+          SRC_FILE=""
+          for candidate in "ios/main.m" "main.m"; do
+            if [ -f "$candidate" ]; then
+              SRC_FILE="$candidate"
+              break
+            fi
+          done
+          if [ -z "$SRC_FILE" ]; then
+            SRC_FILE=$(find . -maxdepth 3 -name "main.m" | head -n 1)
+          fi
+          if [ -z "$SRC_FILE" ]; then
+            echo "Error: Could not find main.m"
+            exit 1
+          fi
+          echo "Using source: $SRC_FILE"
+          echo "SRC_FILE=$SRC_FILE" >> "$GITHUB_OUTPUT"
+
+      - name: Resolve app version
+        id: ver
+        run: |
+          if [[ "${{ github.ref_type }}" == "tag" ]]; then
+            APP_VER="${GITHUB_REF_NAME#v}"
+          else
+            APP_VER="1.0.${{ github.run_number }}"
+          fi
+          echo "APP_VER=$APP_VER" >> "$GITHUB_ENV"
+
+      - name: Compile arm64 binary and package unsigned IPA
+        run: |
+          APP_NAME="trinhxyzEraserIOS"
+          WORK_DIR="build/ipa_work"
+          APP_DIR="$WORK_DIR/Payload/${APP_NAME}.app"
+          rm -rf build
+          mkdir -p "$APP_DIR"
+
+          cat << EOF > "$APP_DIR/Info.plist"
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+              <key>CFBundleExecutable</key>
+              <string>${APP_NAME}</string>
+              <key>CFBundleIdentifier</key>
+              <string>com.trinhxyz.erasereble.ios</string>
+              <key>CFBundleName</key>
+              <string>trinhxyz Eraser BLE</string>
+              <key>CFBundleShortVersionString</key>
+              <string>${APP_VER}</string>
+              <key>CFBundleVersion</key>
+              <string>${{ github.run_number }}</string>
+              <key>NSBluetoothAlwaysUsageDescription</key>
+              <string>Bluetooth is required to communicate with nearby recovery devices.</string>
+              <key>UILaunchStoryboardName</key>
+              <string>LaunchScreen</string>
+              <key>UISupportedInterfaceOrientations</key>
+              <array>
+                  <string>UIInterfaceOrientationPortrait</string>
+              </array>
+          </dict>
+          </plist>
+          EOF
+
+          xcrun -sdk iphoneos clang -fobjc-arc \
+            -target arm64-apple-ios15.0 \
+            -framework Foundation -framework UIKit -framework CoreBluetooth \
+            "${{ steps.locate.outputs.SRC_FILE }}" -o "$APP_DIR/${APP_NAME}"
+
+          test -s "$APP_DIR/${APP_NAME}"
+          (cd "$WORK_DIR" && zip -qr "../${APP_NAME}_v${APP_VER}_unsigned.ipa" Payload)
+          ls -lh build/*_unsigned.ipa
+          unzip -l build/*_unsigned.ipa
+
+      - name: Upload Unsigned IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: trinhxyz-Eraser-BLE-IPA-unsigned-v${{ env.APP_VER }}
+          path: build/*_unsigned.ipa
+          if-no-files-found: error
+
+      - name: Attach IPA to Release on Tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: build/*_unsigned.ipa
