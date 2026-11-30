@@ -21,7 +21,7 @@ static NSString *AppVersionString(void) {
 @property (nonatomic, strong) UITextField *pinField;
 @property (nonatomic, strong) UIButton *clearPinBtn;
 @property (nonatomic, strong) UIButton *eraseBtn;
-@property (nonatomic, strong) UIButton *copyLogBtn;
+@property (nonatomic, strong) UIButton *logCopyBtn;
 @property (nonatomic, strong) UIButton *clearLogBtn;
 @property (nonatomic, strong) UITextView *logView;
 @property (nonatomic, assign) BOOL isVI;
@@ -103,14 +103,14 @@ static NSString *AppVersionString(void) {
     [self.eraseBtn addTarget:self action:@selector(onEraseTapped:) forControlEvents:UIControlEventTouchUpInside];
     [self.view addSubview:self.eraseBtn];
 
-    self.copyLogBtn = [UIButton buttonWithType:UIButtonTypeSystem];
-    self.copyLogBtn.frame = CGRectMake(16, 294, 96, 30);
-    self.copyLogBtn.backgroundColor = [UIColor colorWithRed:0.15 green:0.15 blue:0.18 alpha:1.0];
-    [self.copyLogBtn setTitleColor:[UIColor whiteColor] forState:UIControlStateNormal];
-    self.copyLogBtn.titleLabel.font = [UIFont systemFontOfSize:12];
-    self.copyLogBtn.layer.cornerRadius = 8;
-    [self.copyLogBtn addTarget:self action:@selector(onCopyLog:) forControlEvents:UIControlEventTouchUpInside];
-    [self.view addSubview:self.copyLogBtn];
+    self.logCopyBtn = [UIButton buttonWithType:UIButtonTypeSystem];
+    self.logCopyBtn.frame = CGRectMake(16, 294, 96, 30);
+    self.logCopyBtn.backgroundColor = [UIColor colorWithRed:0.15 green:0.15 blue:0.18 alpha:1.0];
+    [self.logCopyBtn setTitleColor:[UIColor whiteColor] forState:UIControlStateNormal];
+    self.logCopyBtn.titleLabel.font = [UIFont systemFontOfSize:12];
+    self.logCopyBtn.layer.cornerRadius = 8;
+    [self.logCopyBtn addTarget:self action:@selector(onCopyLog:) forControlEvents:UIControlEventTouchUpInside];
+    [self.view addSubview:self.logCopyBtn];
 
     self.clearLogBtn = [UIButton buttonWithType:UIButtonTypeSystem];
     self.clearLogBtn.frame = CGRectMake(120, 294, 96, 30);
@@ -146,7 +146,7 @@ static NSString *AppVersionString(void) {
         @"6-digit PIN appears on target when pairing starts; not in passive BLE adv.";
     [self.clearPinBtn setTitle:(self.isVI ? @"Xóa PIN" : @"Clear") forState:UIControlStateNormal];
     [self.eraseBtn setTitle:(self.isVI ? @"Xóa thiết bị (EACS)" : @"Erase (EACS)") forState:UIControlStateNormal];
-    [self.copyLogBtn setTitle:@"Copy Log" forState:UIControlStateNormal];
+    [self.logCopyBtn setTitle:@"Copy Log" forState:UIControlStateNormal];
     [self.clearLogBtn setTitle:@"Clear Log" forState:UIControlStateNormal];
 }
 
